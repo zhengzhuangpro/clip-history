@@ -3,6 +3,13 @@
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 格式，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [0.1.5] - 2026-05-27
+
+### 修复
+- macOS 隐藏窗口时同步隐藏 dock 图标，仅保留状态栏图标
+- 支持 Cmd+W 隐藏窗口并隐藏 dock 图标
+- dock 右键退出、托盘菜单退出均正常工作
+
 ## [0.1.4] - 2026-05-17
 
 ### 修复

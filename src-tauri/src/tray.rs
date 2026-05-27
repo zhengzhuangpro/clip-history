@@ -52,10 +52,13 @@ pub fn create_tray(app: &tauri::App) -> Result<TrayIcon, Box<dyn std::error::Err
             let id = event.id.as_ref();
             if id == "show" {
                 if let Some(window) = app.get_webview_window("main") {
+                    #[cfg(target_os = "macos")]
+                    crate::dock::show_dock_icon();
                     let _ = window.show();
                     let _ = window.set_focus();
                 }
             } else if id == "quit" {
+                crate::QUITTING.store(true, std::sync::atomic::Ordering::SeqCst);
                 app.exit(0);
             } else if let Some(item_id) = id.strip_prefix("copy:") {
                 if let Ok(item_id) = item_id.parse::<i64>() {
@@ -251,9 +254,15 @@ pub fn build_app_menu(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>
             .item(&PredefinedMenuItem::select_all(app, None)?)
             .build()?;
 
+        let window_menu = SubmenuBuilder::new(app, "Window")
+            .item(&PredefinedMenuItem::close_window(app, None)?)
+            .item(&PredefinedMenuItem::minimize(app, None)?)
+            .build()?;
+
         let menu = MenuBuilder::new(app)
             .item(&app_menu)
             .item(&edit_menu)
+            .item(&window_menu)
             .build()?;
 
         app.set_menu(menu)?;

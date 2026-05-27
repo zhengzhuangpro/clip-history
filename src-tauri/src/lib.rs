@@ -1,14 +1,20 @@
 mod clipboard;
 mod commands;
 mod config;
+#[cfg(target_os = "macos")]
+mod dock;
 mod db;
 mod shortcut;
 mod tray;
+
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use tauri::Manager;
 use tauri_plugin_autostart::ManagerExt;
 
 use db::DbState;
+
+pub(crate) static QUITTING: AtomicBool = AtomicBool::new(false);
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -57,12 +63,21 @@ pub fn run() {
             // Start clipboard listener
             clipboard::listener::start_clipboard_listener(app.handle().clone(), pool);
 
+            // Hide dock icon at startup since window starts hidden
+            #[cfg(target_os = "macos")]
+            dock::hide_dock_icon();
+
             Ok(())
         })
         .on_window_event(|window, event| match event {
             tauri::WindowEvent::CloseRequested { api, .. } => {
+                if QUITTING.load(Ordering::SeqCst) {
+                    return;
+                }
                 api.prevent_close();
                 let _ = window.hide();
+                #[cfg(target_os = "macos")]
+                dock::hide_dock_icon();
             }
             _ => {}
         })
@@ -78,6 +93,7 @@ pub fn run() {
             commands::config::set_config,
             commands::config::update_shortcut,
             commands::config::clear_shortcuts,
+            commands::app::hide_app,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

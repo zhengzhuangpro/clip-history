@@ -79,8 +79,12 @@ pub fn toggle_window(app: &AppHandle) {
         match window.is_visible() {
             Ok(true) => {
                 let _ = window.hide();
+                #[cfg(target_os = "macos")]
+                crate::dock::hide_dock_icon();
             }
             Ok(false) => {
+                #[cfg(target_os = "macos")]
+                crate::dock::show_dock_icon();
                 let _ = window.show();
                 let _ = window.set_focus();
             }
@@ -89,6 +93,13 @@ pub fn toggle_window(app: &AppHandle) {
             }
         }
     }
+}
+
+fn register_cmd_w(_app: &AppHandle) -> Result<(), String> {
+    // Cmd+W is handled by the Window menu's Close Window item,
+    // which triggers CloseRequested -> on_window_event handler.
+    // No global shortcut needed (would steal the combo from other apps).
+    Ok(())
 }
 
 pub fn register_shortcut(app: &AppHandle, pool: &DbPool) -> Result<(), String> {
@@ -106,6 +117,8 @@ pub fn register_shortcut(app: &AppHandle, pool: &DbPool) -> Result<(), String> {
             }
         })
         .map_err(|e| format!("Failed to register shortcut: {e}"))?;
+
+    register_cmd_w(app)?;
 
     Ok(())
 }
@@ -126,6 +139,8 @@ pub fn update_shortcut(app: &AppHandle, new_shortcut_str: &str) -> Result<(), St
             }
         })
         .map_err(|e| format!("Failed to register shortcut: {e}"))?;
+
+    register_cmd_w(app)?;
 
     Ok(())
 }
