@@ -50,8 +50,7 @@ clip-history/
 ├── index.html                # 入口 HTML
 ├── docs/                     # 项目文档
 │   ├── architecture.md       # 架构设计
-│   ├── database-design.md    # 数据库设计
-│   └── roadmap.md            # 版本规划
+│   └── database-design.md    # 数据库设计
 ├── src-tauri/                # Tauri/Rust 后端
 │   ├── Cargo.toml            # Rust 依赖
 │   ├── src/
@@ -174,10 +173,6 @@ clip-history/
 - 官方网站（Next.js）+ GitHub Actions CI/CD
 
 ---
-
-## 待办事项
-
-> 参见 docs/roadmap.md
 
 ---
 

@@ -106,10 +106,6 @@ clip-history/
 | Rust | 后端核心逻辑 |
 | SQLite | 本地数据存储 |
 
-## 路线图
-
-详见 [docs/roadmap.md](./docs/roadmap.md)。
-
 ## 许可证
 
 MIT License
