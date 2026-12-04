@@ -3,6 +3,17 @@
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 格式，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [0.1.6] - 2026-12-04
+
+### 新增
+- 图片双击在独立窗口打开，支持滚轮缩放、拖拽平移、双击还原
+
+### 修复
+- 修复关闭预览窗口导致主窗口消失的问题
+- 修复 appendItem 插入新条目时 pinned 排序错乱
+- 修复虚拟列表 getItemKey 按 id 缓存高度，解决条目重叠问题
+- 全局禁止文字选中（-webkit-user-select: none）
+
 ## [0.1.5] - 2026-05-27
 
 ### 修复
