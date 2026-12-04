@@ -2,7 +2,6 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { HistoryItem } from "@/components/HistoryItem";
-import { ImagePreview } from "@/components/ImagePreview";
 import { SearchBar } from "@/components/SearchBar";
 import { useHistoryStore } from "@/stores/historyStore";
 import { showToast } from "@/hooks/useToast";
@@ -10,6 +9,7 @@ import {
   copyToClipboard,
   deleteHistoryItem,
   togglePin,
+  openImagePreview,
 } from "@/lib/tauri";
 import { ListChecks, Trash2, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -55,7 +55,6 @@ export function HistoryList({ onSettingsClick }: { onSettingsClick: () => void }
     selectAll,
   } = useHistoryStore();
 
-  const [previewBlob, setPreviewBlob] = useState<Uint8Array | null>(null);
   const [localQuery, setLocalQuery] = useState(searchQuery);
   const [deletingIds, setDeletingIds] = useState<Set<number>>(new Set());
   const [copyFlashingId, setCopyFlashingId] = useState<number | null>(null);
@@ -89,6 +88,7 @@ export function HistoryList({ onSettingsClick }: { onSettingsClick: () => void }
       if (item?.contentType === "image") return 160;
       return 72;
     },
+    getItemKey: (index) => filteredItems[index]?.id ?? index,
     overscan: 5,
   });
 
@@ -178,8 +178,13 @@ export function HistoryList({ onSettingsClick }: { onSettingsClick: () => void }
 
   const handleSelect = (item: (typeof filteredItems)[0]) => {
     setSelectedItem(item);
-    if (item.contentType === "image" && item.imageBlob) {
-      setPreviewBlob(item.imageBlob);
+  };
+
+  const handleOpen = (item: (typeof filteredItems)[0]) => {
+    if (item.contentType === "image") {
+      openImagePreview(item.id, t("image_preview"));
+    } else {
+      handleCopy(item.id);
     }
   };
 
@@ -241,7 +246,7 @@ export function HistoryList({ onSettingsClick }: { onSettingsClick: () => void }
         case "Enter":
           e.preventDefault();
           if (selectedItem) {
-            handleCopy(selectedItem.id);
+            handleOpen(selectedItem);
           }
           break;
         case "Delete":
@@ -390,6 +395,7 @@ export function HistoryList({ onSettingsClick }: { onSettingsClick: () => void }
                       onTogglePin={() => handleTogglePin(item.id)}
                       onDelete={() => handleDelete(item.id)}
                       onBatchToggle={() => toggleBatchSelect(item.id)}
+                      onOpen={() => handleOpen(item)}
                     />
                   </div>
                 </div>
@@ -408,12 +414,6 @@ export function HistoryList({ onSettingsClick }: { onSettingsClick: () => void }
           </div>
         </div>
       )}
-
-      <ImagePreview
-        blob={previewBlob}
-        open={previewBlob !== null}
-        onClose={() => setPreviewBlob(null)}
-      />
     </>
   );
 }

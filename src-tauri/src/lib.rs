@@ -74,6 +74,9 @@ pub fn run() {
                 if QUITTING.load(Ordering::SeqCst) {
                     return;
                 }
+                if window.label() != "main" {
+                    return;
+                }
                 api.prevent_close();
                 let _ = window.hide();
                 #[cfg(target_os = "macos")]
@@ -94,6 +97,7 @@ pub fn run() {
             commands::config::update_shortcut,
             commands::config::clear_shortcuts,
             commands::app::hide_app,
+            commands::app::open_image_preview,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

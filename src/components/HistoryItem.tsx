@@ -16,6 +16,7 @@ interface HistoryItemProps {
   isNew?: boolean;
   onSelect: () => void;
   onCopy: () => void;
+  onOpen: () => void;
   onTogglePin: () => void;
   onDelete: () => void;
   onBatchToggle: () => void;
@@ -46,6 +47,7 @@ export function HistoryItem({
   isNew,
   onSelect,
   onCopy,
+  onOpen,
   onTogglePin,
   onDelete,
   onBatchToggle,
@@ -62,7 +64,7 @@ export function HistoryItem({
   return (
     <div
       onClick={batchMode ? onBatchToggle : onSelect}
-      onDoubleClick={batchMode ? undefined : onCopy}
+      onDoubleClick={batchMode ? undefined : onOpen}
       style={animationStyle}
       className={`group relative flex cursor-pointer flex-col gap-1 rounded-lg border px-3 py-2 transition-all duration-150 ${
         isSelected && !batchMode

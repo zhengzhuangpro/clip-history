@@ -33,6 +33,13 @@ interface HistoryState {
   selectAll: () => void;
 }
 
+function sortItems(items: ClipItem[]): ClipItem[] {
+  return [...items].sort((a, b) => {
+    if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
+    return b.createdAt.localeCompare(a.createdAt);
+  });
+}
+
 export function applyFilter(items: ClipItem[], query: string, filter: FilterType): ClipItem[] {
   let result = items;
 
@@ -103,7 +110,7 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
       const item = await getClipItem(id);
       if (item) {
         set((state) => {
-          const items = [item, ...state.items.filter((i) => i.id !== id)];
+          const items = sortItems([item, ...state.items.filter((i) => i.id !== id)]);
           return {
             items,
             filteredItems: applyFilter(items, state.searchQuery, state.filterType),

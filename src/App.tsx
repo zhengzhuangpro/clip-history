@@ -4,6 +4,7 @@ import "@/styles/globals.css";
 import { HistoryList } from "@/components/HistoryList";
 import { Settings } from "@/components/Settings";
 import { ToastContainer } from "@/components/Toast";
+import { StandaloneImagePreview } from "@/components/StandaloneImagePreview";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,6 +19,11 @@ import { useTheme } from "@/hooks/useTheme";
 import { useUpdater } from "@/hooks/useUpdater";
 import { useTranslation } from "@/i18n";
 import { hideWindow } from "@/lib/tauri";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+
+const windowLabel = getCurrentWindow().label;
+const previewMatch = windowLabel.match(/^preview-(\d+)$/);
+const previewId = previewMatch ? Number(previewMatch[1]) : null;
 
 export default function App() {
   const [view, setView] = useState<"history" | "settings">("history");
@@ -35,8 +41,8 @@ export default function App() {
 
   useTheme();
 
-  // Cmd+W (macOS) / Ctrl+W (Windows) to hide window
   useEffect(() => {
+    if (previewId) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "w") {
         e.preventDefault();
@@ -46,6 +52,14 @@ export default function App() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
+
+  if (previewId) {
+    return (
+      <div className="flex h-screen flex-col bg-background text-foreground">
+        <StandaloneImagePreview id={previewId} />
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-screen flex-col bg-background text-foreground">

@@ -51,3 +51,7 @@ export async function updateShortcut(shortcut: string): Promise<void> {
 export async function clearShortcuts(): Promise<void> {
   return invoke("clear_shortcuts");
 }
+
+export function openImagePreview(id: number, title: string): void {
+  invoke("open_image_preview", { id, title });
+}
