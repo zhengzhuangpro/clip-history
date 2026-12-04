@@ -35,3 +35,5 @@ pnpm-debug.log*
 
 # Cache
 *.tsbuildinfo
+
+.openidea
