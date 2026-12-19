@@ -1,29 +1,13 @@
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useRef, useCallback, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { getClipItem } from "@/lib/tauri";
-import { blobToDataUrl } from "@/lib/utils";
-import { Loader2 } from "lucide-react";
 
 export function StandaloneImagePreview({ id }: { id: number }) {
-  const [src, setSrc] = useState<string | null>(null);
-  const [error, setError] = useState(false);
+  const src = `clipimg://localhost/${id}`;
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const dragging = useRef(false);
   const dragStart = useRef({ x: 0, y: 0 });
   const offsetRef = useRef({ x: 0, y: 0 });
-
-  useEffect(() => {
-    getClipItem(id)
-      .then((item) => {
-        if (item?.imageBlob) {
-          setSrc(blobToDataUrl(item.imageBlob));
-        } else {
-          setError(true);
-        }
-      })
-      .catch(() => setError(true));
-  }, [id]);
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -68,22 +52,6 @@ export function StandaloneImagePreview({ id }: { id: number }) {
     setOffset({ x: 0, y: 0 });
     offsetRef.current = { x: 0, y: 0 };
   }, []);
-
-  if (error) {
-    return (
-      <div className="flex h-screen items-center justify-center bg-background text-muted-foreground text-sm">
-        Failed to load image.
-      </div>
-    );
-  }
-
-  if (!src) {
-    return (
-      <div className="flex h-screen items-center justify-center bg-background">
-        <Loader2 className="size-6 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
 
   return (
     <div

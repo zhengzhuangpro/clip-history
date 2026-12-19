@@ -1,6 +1,6 @@
+import { useEffect, useState } from "react";
 import { Pin, Trash2, Copy, Image, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { blobToDataUrl } from "@/lib/utils";
 import { splitByHighlight } from "@/lib/highlight";
 import { useTranslation } from "@/i18n";
 import type { ClipItem } from "@/types";
@@ -54,6 +54,14 @@ export function HistoryItem({
 }: HistoryItemProps) {
   const { t, locale } = useTranslation();
   const isImage = item.contentType === "image";
+  const [thumbnailSrc, setThumbnailSrc] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!item.thumbnail) return;
+    const url = URL.createObjectURL(new Blob([new Uint8Array(item.thumbnail)], { type: "image/png" }));
+    setThumbnailSrc(url);
+    return () => URL.revokeObjectURL(url);
+  }, [item.thumbnail]);
 
   const animationStyle = isDeleting
     ? { animation: "item-delete 250ms ease-out forwards" }
@@ -137,9 +145,9 @@ export function HistoryItem({
         )}
       </div>
 
-      {isImage && item.thumbnail ? (
+      {isImage && thumbnailSrc ? (
         <img
-          src={blobToDataUrl(item.thumbnail)}
+          src={thumbnailSrc}
           alt={t("clipboard_image")}
           className="max-h-32 rounded border object-contain"
         />

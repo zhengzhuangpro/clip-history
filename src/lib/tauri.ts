@@ -52,6 +52,10 @@ export async function clearShortcuts(): Promise<void> {
   return invoke("clear_shortcuts");
 }
 
+export async function getImageBase64(id: number): Promise<string | null> {
+  return invoke("get_image_base64", { id });
+}
+
 export function openImagePreview(id: number, title: string): void {
   invoke("open_image_preview", { id, title });
 }

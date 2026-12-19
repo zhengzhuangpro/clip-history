@@ -282,6 +282,19 @@ pub fn get_clip_item_by_id(pool: &DbPool, id: i64) -> Result<Option<ClipItem>, S
     Ok(item)
 }
 
+pub fn get_image_blob(pool: &DbPool, id: i64) -> Result<Option<(Vec<u8>, Option<String>)>, String> {
+    let conn = pool.get().map_err(|e| format!("Failed to get db connection: {e}"))?;
+    let result = conn
+        .query_row(
+            "SELECT image_blob, image_format FROM clipboard_history WHERE id = ?1",
+            rusqlite::params![id],
+            |row| Ok((row.get::<_, Option<Vec<u8>>>(0)?, row.get::<_, Option<String>>(1)?)),
+        )
+        .optional()
+        .map_err(|e| format!("Failed to query image: {e}"))?;
+    Ok(result.and_then(|(blob, fmt)| blob.map(|b| (b, fmt))))
+}
+
 pub fn get_latest_hash(pool: &DbPool) -> Result<Option<String>, String> {
     let conn = pool
         .get()

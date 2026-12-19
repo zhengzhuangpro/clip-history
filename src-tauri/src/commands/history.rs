@@ -114,6 +114,27 @@ pub fn toggle_pin(
 }
 
 #[tauri::command]
+pub fn get_image_base64(
+    state: State<'_, DbState>,
+    id: i64,
+) -> Result<Option<String>, String> {
+    use base64::{Engine as _, engine::general_purpose::STANDARD};
+    let pool = state.0.lock().map_err(|e| format!("Lock error: {e}"))?;
+    match crate::db::get_image_blob(&pool, id)? {
+        Some((blob, fmt)) => {
+            let mime = match fmt.as_deref() {
+                Some("jpeg") | Some("jpg") => "image/jpeg",
+                Some("gif") => "image/gif",
+                Some("webp") => "image/webp",
+                _ => "image/png",
+            };
+            Ok(Some(format!("data:{};base64,{}", mime, STANDARD.encode(&blob))))
+        }
+        None => Ok(None),
+    }
+}
+
+#[tauri::command]
 pub fn get_clip_item(
     state: State<'_, DbState>,
     id: i64,

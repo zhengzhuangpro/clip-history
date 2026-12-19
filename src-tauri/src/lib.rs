@@ -27,6 +27,33 @@ pub fn run() {
         ))
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        .register_uri_scheme_protocol("clipimg", |ctx, request| {
+            let pool = {
+                let state = ctx.app_handle().state::<DbState>();
+                let x = state.0.lock().unwrap().clone(); x
+            };
+            let path = request.uri().path().trim_start_matches('/').to_string();
+            let id: i64 = path.parse().unwrap_or(-1);
+            match db::get_image_blob(&pool, id) {
+                Ok(Some((blob, fmt))) => {
+                    let mime = match fmt.as_deref() {
+                        Some("jpeg") | Some("jpg") => "image/jpeg",
+                        Some("gif") => "image/gif",
+                        Some("webp") => "image/webp",
+                        _ => "image/png",
+                    };
+                    tauri::http::Response::builder()
+                        .header("Content-Type", mime)
+                        .header("Access-Control-Allow-Origin", "*")
+                        .body(blob)
+                        .unwrap()
+                }
+                _ => tauri::http::Response::builder()
+                    .status(404)
+                    .body(vec![])
+                    .unwrap(),
+            }
+        })
         .setup(|app| {
             let pool = db::init_pool(app.handle())?;
             app.manage(DbState(std::sync::Mutex::new(pool.clone())));
@@ -92,6 +119,7 @@ pub fn run() {
             commands::history::clear_history,
             commands::history::toggle_pin,
             commands::history::get_clip_item,
+            commands::history::get_image_base64,
             commands::config::get_config,
             commands::config::set_config,
             commands::config::update_shortcut,

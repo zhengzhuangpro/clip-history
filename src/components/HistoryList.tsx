@@ -3,6 +3,7 @@ import { listen } from "@tauri-apps/api/event";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { HistoryItem } from "@/components/HistoryItem";
 import { SearchBar } from "@/components/SearchBar";
+import { ImagePreview } from "@/components/ImagePreview";
 import { useHistoryStore } from "@/stores/historyStore";
 import { showToast } from "@/hooks/useToast";
 import {
@@ -11,6 +12,8 @@ import {
   togglePin,
   openImagePreview,
 } from "@/lib/tauri";
+
+const isWindows = navigator.platform.startsWith("Win");
 import { ListChecks, Trash2, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/i18n";
@@ -59,6 +62,7 @@ export function HistoryList({ onSettingsClick }: { onSettingsClick: () => void }
   const [deletingIds, setDeletingIds] = useState<Set<number>>(new Set());
   const [copyFlashingId, setCopyFlashingId] = useState<number | null>(null);
   const [newItemIds, setNewItemIds] = useState<Set<number>>(new Set());
+  const [previewId, setPreviewId] = useState<number | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
@@ -182,7 +186,11 @@ export function HistoryList({ onSettingsClick }: { onSettingsClick: () => void }
 
   const handleOpen = (item: (typeof filteredItems)[0]) => {
     if (item.contentType === "image") {
-      openImagePreview(item.id, t("image_preview"));
+      if (isWindows) {
+        setPreviewId(item.id);
+      } else {
+        openImagePreview(item.id, t("image_preview"));
+      }
     } else {
       handleCopy(item.id);
     }
@@ -312,7 +320,6 @@ export function HistoryList({ onSettingsClick }: { onSettingsClick: () => void }
         onFilterChange={setFilterType}
         onSettingsClick={onSettingsClick}
       />
-
       {/* Toolbar */}
       <div className="flex items-center justify-between px-3 py-1.5 border-b">
         <span className="text-xs text-muted-foreground">
@@ -414,6 +421,11 @@ export function HistoryList({ onSettingsClick }: { onSettingsClick: () => void }
           </div>
         </div>
       )}
+      <ImagePreview
+        id={previewId}
+        open={previewId !== null}
+        onClose={() => setPreviewId(null)}
+      />
     </>
   );
 }
