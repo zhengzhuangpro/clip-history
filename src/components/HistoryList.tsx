@@ -3,6 +3,7 @@ import { listen } from "@tauri-apps/api/event";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { HistoryItem } from "@/components/HistoryItem";
 import { SearchBar } from "@/components/SearchBar";
+import { ImagePreview } from "@/components/ImagePreview";
 import { useHistoryStore } from "@/stores/historyStore";
 import { showToast } from "@/hooks/useToast";
 import {
@@ -16,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/i18n";
 
 const ITEM_HEIGHT = 80;
+const isWindows = navigator.platform.startsWith("Win");
 
 function useDebounce(fn: (query: string) => void, delay: number) {
   const timer = useRef<ReturnType<typeof setTimeout>>();
@@ -59,6 +61,7 @@ export function HistoryList({ onSettingsClick }: { onSettingsClick: () => void }
   const [deletingIds, setDeletingIds] = useState<Set<number>>(new Set());
   const [copyFlashingId, setCopyFlashingId] = useState<number | null>(null);
   const [newItemIds, setNewItemIds] = useState<Set<number>>(new Set());
+  const [previewId, setPreviewId] = useState<number | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
@@ -182,7 +185,11 @@ export function HistoryList({ onSettingsClick }: { onSettingsClick: () => void }
 
   const handleOpen = (item: (typeof filteredItems)[0]) => {
     if (item.contentType === "image") {
-      openImagePreview(item.id, t("image_preview"));
+      if (isWindows) {
+        setPreviewId(item.id);
+      } else {
+        openImagePreview(item.id, t("image_preview"));
+      }
     } else {
       handleCopy(item.id);
     }
@@ -414,6 +421,11 @@ export function HistoryList({ onSettingsClick }: { onSettingsClick: () => void }
           </div>
         </div>
       )}
+      <ImagePreview
+        id={previewId}
+        open={previewId !== null}
+        onClose={() => setPreviewId(null)}
+      />
     </>
   );
 }

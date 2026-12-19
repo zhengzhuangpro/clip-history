@@ -6,10 +6,10 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function blobToDataUrl(blob: Uint8Array, mime: string = "image/png"): string {
-  const bytes = new Uint8Array(blob);
-  let binary = "";
-  for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i]);
+  const CHUNK = 8192;
+  const chunks: string[] = [];
+  for (let i = 0; i < blob.length; i += CHUNK) {
+    chunks.push(String.fromCharCode(...blob.subarray(i, i + CHUNK)));
   }
-  return `data:${mime};base64,${btoa(binary)}`;
+  return `data:${mime};base64,${btoa(chunks.join(""))}`;
 }

@@ -3,6 +3,12 @@
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 格式，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [0.1.7] - 2026-12-19
+
+### 修复
+- 修复 Windows 图片预览白屏及无法关闭（改用主窗口内 Dialog + Rust base64 编码，避免 JS 主线程阻塞）
+- 修复列表图片缩略图在 Windows 渲染异常（改用 URL.createObjectURL 异步加载）
+
 ## [0.1.6] - 2026-12-04
 
 ### 新增

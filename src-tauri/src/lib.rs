@@ -92,6 +92,7 @@ pub fn run() {
             commands::history::clear_history,
             commands::history::toggle_pin,
             commands::history::get_clip_item,
+            commands::history::get_image_base64,
             commands::config::get_config,
             commands::config::set_config,
             commands::config::update_shortcut,
