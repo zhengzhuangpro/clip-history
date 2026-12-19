@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/i18n";
 
 const ITEM_HEIGHT = 80;
+const isWindows = navigator.platform.startsWith("Win");
 
 function useDebounce(fn: (query: string) => void, delay: number) {
   const timer = useRef<ReturnType<typeof setTimeout>>();
